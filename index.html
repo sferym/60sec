@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>60-сек челлендж — попробуй и брось другу</title>
+  <meta name="description" content="Ежедневный 60-сек челлендж: запиши видео, брось друзьям вызов и попади в ленту лучших!" />
+  <!-- Open Graph для красивого предпросмотра в соцсетях -->
+  <meta property="og:title" content="60-сек челлендж" />
+  <meta property="og:description" content="Запиши видео 60 секунд — брось вызов другу!" />
+  <meta property="og:image" content="https://example.com/preview.jpg" />
+  <meta property="og:type" content="website" />
+  <style>
+    :root{font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;}
+    body{margin:0;background:#f7f8fa;color:#111;display:flex;align-items:center;justify-content:center;min-height:100vh;}
+    .container{max-width:900px;padding:28px;background:#fff;border-radius:12px;box-shadow:0 6px 30px rgba(12,20,40,.08);}
+    h1{margin:0 0 6px;font-size:28px;}
+    p.lead{margin:0 0 18px;color:#555;}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;}
+    button{padding:10px 14px;border-radius:8px;border:0;background:#0b76ff;color:#fff;cursor:pointer;}
+    input[type="file"]{display:none;}
+    .share{display:flex;gap:8px;margin-top:12px;}
+    .ref{margin-top:10px;font-size:13px;color:#666;}
+    .examples{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;}
+    .card{padding:12px;border-radius:10px;background:#fbfdff;border:1px solid #eef5ff;width:180px;}
+    small{color:#777;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>60-сек челлендж</h1>
+    <p class="lead">Запиши видео до 60 секунд → брось вызов друзьям → попади в ленту «Лучшие дня».</p>
+
+    <div class="controls">
+      <label for="upload" style="display:inline-block;">
+        <button id="btnUpload">Загрузить видео</button>
+      </label>
+      <input id="upload" type="file" accept="video/*" />
+      <button id="btnRecord">Записать сейчас (веб-кам)</button>
+      <button id="btnCreate">Создать челлендж</button>
+    </div>
+
+    <div class="ref" id="refBox">Твоя реф. ссылка: <span id="refLink">—</span></div>
+
+    <div class="share">
+      <button id="shareTwitter">Поделиться в Twitter</button>
+      <button id="shareTG">Поделиться в Telegram</button>
+      <button id="copyLink">Скопировать ссылку</button>
+    </div>
+
+    <div class="examples">
+      <div class="card"><strong>Идея челленджа</strong><p><small>Испеки за 60 сек.</small></p></div>
+      <div class="card"><strong>Идея челленджа</strong><p><small>Нарисуй что-то с закрытыми глазами.</small></p></div>
+      <div class="card"><strong>Идея челленджа</strong><p><small>Сделай 10 прыжков под музыку.</small></p></div>
+    </div>
+
+    <p style="margin-top:16px;"><small>Хештег для соцсетей: <strong>#60secChallenge</strong></small></p>
+  </div>
+
+  <script>
+    // Простая реферальная логика: сохраняем/возвращаем ref в localStorage, формируем URL
+    (function(){
+      const refKey = 'ref_uid';
+      const refBox = document.getElementById('refLink');
+      function getOrCreateRef(){
+        let ref = localStorage.getItem(refKey);
+        if(!ref){
+          ref = 'u' + Math.random().toString(36).slice(2,9);
+          localStorage.setItem(refKey, ref);
+        }
+        return ref;
+      }
+      const myRef = getOrCreateRef();
+      const myUrl = location.origin + location.pathname + '?ref=' + myRef;
+      refBox.textContent = myUrl;
+
+      document.getElementById('copyLink').addEventListener('click', async ()=>{
+        try{
+          await navigator.clipboard.writeText(myUrl);
+          alert('Ссылка скопирована!');
+        }catch(e){ prompt('Скопируй ссылку вручную:', myUrl); }
+      });
+
+      // prepopulated share
+      const shareText = encodeURIComponent('Я бросил(а) вызов в #60secChallenge — попробуй! ' + myUrl);
+      document.getElementById('shareTwitter').addEventListener('click', ()=>{
+        const url = 'https://twitter.com/intent/tweet?text=' + shareText;
+        window.open(url,'_blank','noopener');
+      });
+      document.getElementById('shareTG').addEventListener('click', ()=>{
+        const url = 'https://t.me/share/url?url=' + encodeURIComponent(myUrl) + '&text=' + encodeURIComponent('Прими вызов #60secChallenge!');
+        window.open(url,'_blank','noopener');
+      });
+
+      // кнопки файлов/записи: для MVP просто показываем размер и предупреждения
+      const upload = document.getElementById('upload');
+      document.getElementById('btnUpload').addEventListener('click', ()=> upload.click());
+      upload.addEventListener('change', ()=> {
+        const f = upload.files[0];
+        if(!f) return;
+        if(f.size > 50*1024*1024){ alert('Файл слишком большой (рекомендуем <50MB).'); return; }
+        alert('Видео подготовлено: ' + f.name + '\nДалее это отправится на сервер (MVP: пока локально).');
+      });
+
+      document.getElementById('btnRecord').addEventListener('click', async ()=>{
+        // Быстрая проверка на getUserMedia — для полноценной реализации потребуется сервер/сборка
+        if(!navigator.mediaDevices?.getUserMedia){ alert('Запись в браузере недоступна в этом окружении.'); return; }
+        alert('Откроется камера — в MVP запись не сохраняется автоматически (нужно реализовать backend).');
+      });
+
+      document.getElementById('btnCreate').addEventListener('click', ()=>{
+        alert('Челлендж создан! (MVP: заменить на вызов API создания и загрузки).');
+      });
+
+    })();
+  </script>
+</body>
+</html>
